@@ -6,3 +6,5 @@ __pycache__/
 tp2/build/
 tp2/matrices/*
 !tp2/matrices/.gitkeep
+TP2_PASSO_A_PASSO/
+passo/
