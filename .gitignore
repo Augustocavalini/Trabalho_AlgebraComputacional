@@ -3,3 +3,6 @@ matrices/*
 !matrices/.gitkeep
 *.o
 __pycache__/
+tp2/build/
+tp2/matrices/*
+!tp2/matrices/.gitkeep
