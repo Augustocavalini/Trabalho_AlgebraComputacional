@@ -1,0 +1,11 @@
+matriz,m,nnz,nnz_por_linha,simetrica,diag_nula
+poisson_N32,1024,4992,4.88,1,0
+conveccao_N32,1024,4992,4.88,0,0
+poisson_N64,4096,20224,4.94,1,0
+conveccao_N64,4096,20224,4.94,0,0
+poisson_N128,16384,81408,4.97,1,0
+conveccao_N128,16384,81408,4.97,0,0
+poisson_N256,65536,326656,4.98,1,0
+conveccao_N256,65536,326656,4.98,0,0
+matrices/Pres_Poisson.mtx,14822,715804,48.29,1,0
+matrices/wang3.mtx,26064,177168,6.80,0,0
