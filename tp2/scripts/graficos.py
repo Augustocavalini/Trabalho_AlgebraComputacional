@@ -36,6 +36,25 @@ def historico(problema):
     print(f"figures/historico_{problema}.png")
 
 
+def historico_matriz(nome):
+    """Resíduo por iteração de uma matriz do repositório (Parte 4)."""
+    figura, eixos = plt.subplots(figsize=(7, 4.5))
+    for caminho in sorted(Path("results/historico").glob(f"{nome}_*.csv")):
+        linhas = ler_csv(caminho)
+        k = [int(linha["k"]) for linha in linhas]
+        residuo = [float(linha["residuo"]) for linha in linhas]
+        rotulo = caminho.stem.replace(f"{nome}_", "").replace("_", ", ")
+        eixos.loglog(k, residuo, label=rotulo, linewidth=0.8)
+    eixos.set_xlabel("iteração")
+    eixos.set_ylabel("||r|| / ||b||")
+    eixos.set_title(nome)
+    eixos.legend(fontsize=8)
+    figura.tight_layout()
+    figura.savefig(f"figures/historico_{nome}.png", dpi=200)
+    plt.close(figura)
+    print(f"figures/historico_{nome}.png")
+
+
 def iteracoes_por_N():
     """Iterações em função de N, em log-log, e a taxa de crescimento ajustada."""
     linhas = ler_csv("results/parte3.csv")
@@ -75,3 +94,5 @@ def iteracoes_por_N():
 historico("poisson")
 historico("conveccao")
 iteracoes_por_N()
+historico_matriz("Pres_Poisson")
+historico_matriz("wang3")

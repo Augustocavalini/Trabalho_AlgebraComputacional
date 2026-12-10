@@ -31,7 +31,7 @@ HEADERS = $(wildcard src/*.h src/*.hpp)
 MATRIZES   = $(wildcard matrices/*.mtx)
 MATRIZ_SPD = matrices/Pres_Poisson.mtx
 
-.PHONY: teste_petsc parte1 testar parte3 reinicio parte4 parte5 parte7 parte8 slepc spy graficos clean
+.PHONY: teste_petsc parte1 testar parte3 reinicio parte4 parte5 parte7 parte8 slepc spy graficos relatorio clean
 
 # ---------- regras de compilação ----------
 $(BUILD):
@@ -112,6 +112,10 @@ spy:
 graficos:
 	mkdir -p figures
 	conda run -n tp-alc python scripts/graficos.py
+
+relatorio:
+	python3 scripts/gerar_tabelas.py
+	cd relatorio && latexmk -pdf -interaction=nonstopmode -halt-on-error relatorio.tex
 
 clean:
 	rm -rf $(BUILD)

@@ -8,3 +8,6 @@ tp2/matrices/*
 !tp2/matrices/.gitkeep
 TP2_PASSO_A_PASSO/
 passo/
+
+# arquivos auxiliares do LaTeX
+tp2/relatorio/
