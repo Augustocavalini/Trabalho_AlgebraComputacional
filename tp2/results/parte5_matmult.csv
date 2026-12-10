@@ -1,0 +1,7 @@
+problema,metodo,produtos,tempo_matmult_s,tempo_kspsolve_s
+poisson_N128,gc,1196,0.048203,0.0711
+poisson_N128,gmres,11241,0.45239,1.3678
+poisson_N128,bicgstab,1701,0.068309,0.11408
+spd,gc,10702,3.167,3.3648
+spd,gmres,103332,30.527,38.45
+spd,bicgstab,16082,4.9256,5.3401

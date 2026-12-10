@@ -102,7 +102,7 @@ int main(int argc, char **argv)
     }
     for (int a = 1; a < argc; a++) {              // argv[1..] são os .mtx
         CSR *A = csr_read_mtx(argv[a]);
-        if (A == NULL) return 1;
+        if (A == NULL || csr_check(A) != 0) return 1;
         caracterizar(csv, argv[a], A);
         csr_free(A);
     }

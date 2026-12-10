@@ -1,0 +1,4 @@
+metodo,autovalores,passos,tempo_s,erro_rel_max
+dsyevd,1024,0,5.686568e-02,2.809e-13
+lanczos_maiores,5,140,9.438316e-02,2.119e-16
+lanczos_menores,5,148,1.142892e-01,4.750e-13

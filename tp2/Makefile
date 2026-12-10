@@ -31,7 +31,7 @@ HEADERS = $(wildcard src/*.h src/*.hpp)
 MATRIZES   = $(wildcard matrices/*.mtx)
 MATRIZ_SPD = matrices/Pres_Poisson.mtx
 
-.PHONY: teste_petsc parte1 testar parte3 reinicio parte4 parte5 parte7 parte8 slepc spy graficos relatorio clean
+.PHONY: teste_petsc parte1 testar parte3 reinicio parte4 parte5 parte7 parte8 slepc comparacoes spy graficos relatorio clean
 
 # ---------- regras de compilação ----------
 $(BUILD):
@@ -104,6 +104,11 @@ parte8: $(BUILD)/parte8
 	./$(BUILD)/parte8 $(MATRIZ_SPD)
 
 slepc: $(BUILD)/parte8_slepc
+
+# MatMult no PETSc (questão 6) e configurações do SLEPc (Parte 8)
+comparacoes: $(BUILD)/parte5_petsc $(BUILD)/parte8_slepc
+	mkdir -p results
+	python3 scripts/comparacoes.py $(MATRIZ_SPD)
 
 spy:
 	mkdir -p figures

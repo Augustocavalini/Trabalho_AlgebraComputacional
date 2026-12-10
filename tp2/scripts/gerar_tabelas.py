@@ -208,18 +208,94 @@ def e3():
         chave = [nomes[l["matriz"]], versoes[l["versao"]]]
         a.append(chave + [sci(l["lmax"], 3)] + [sci(l[f"l{i}"], 3) for i in range(1, 6)])
         b.append(chave + [sci(l["kappa"], 3), num(l["raiz_kappa"], 1), l["passos_max"],
-                          inteiro(l["passos_min"]), sci(l["residuo_lmin"]), num(l["tempo_s"]),
+                          inteiro(l["passos_min"]), sci(l["residuo_lmin"]),
                           "sim" if l["convergiu"] == "1" else "não"])
     tabela("e3_espectro", "llrrrrrr",
            ["matriz", "", r"$\lambda_{\max}$"] + [rf"$\lambda_{i}$" for i in range(1, 6)], a,
            "E3: maior e cinco menores autovalores (esc.: $D^{-1/2}AD^{-1/2}$).")
-    tabela("e3_kappa", "llrrrrrrc",
+    tabela("e3_kappa", "llrrrrrc",
            ["matriz", "", r"$\kappa_2$", r"$\sqrt{\kappa_2}$", "passos máx.", "passos mín.",
-            r"res. $\lambda_{\min}$", "tempo (s)", "conv."], b,
-           "E3: condicionamento e custo do Lanczos (tempo de uma única execução).")
+            r"res. $\lambda_{\min}$", "conv."], b,
+           "E3: condicionamento e passos do Lanczos.")
+
+
+def matriz_nome(chave):
+    return {"poisson_N128": "Poisson 128", "spd": r"Pres\_Poisson"}[chave]
+
+
+def matmult():
+    linhas = []
+    for l in ler("parte5_matmult"):
+        tm, ts = float(l["tempo_matmult_s"]), float(l["tempo_kspsolve_s"])
+        # fração do código próprio no mesmo caso, sem pré-condicionador
+        if l["problema"] == "spd":
+            meu = next(x for x in ler("parte4") if x["problema"] == "Pres_Poisson"
+                       and x["metodo"] == l["metodo"] and x["precond"] == "nenhum")
+        else:
+            meu = next(x for x in ler("parte3") if x["problema"] == "poisson" and x["N"] == "128"
+                       and x["metodo"] == l["metodo"] and x["precond"] == "nenhum")
+        linhas.append([matriz_nome(l["problema"]), METODOS[l["metodo"]], inteiro(l["produtos"]),
+                       num(100 * tm / ts, 0),
+                       num(100 * float(meu["tempo_matvec_s"]) / float(meu["tempo_s"]), 0)])
+    tabela("matmult", "llrrr", ["matriz", "método", "MatMult (5 resoluções)", r"\% PETSc", r"\% próprio"],
+           linhas, "Fração do tempo no produto matriz-vetor, sem pré-condicionador.")
+
+
+def parte8_denso():
+    nomes = {"dsyevd": r"\texttt{dsyevd}", "lanczos_maiores": "Lanczos (maiores)",
+             "lanczos_menores": "Lanczos (menores)"}
+    linhas = [[nomes[l["metodo"]], inteiro(l["autovalores"]),
+               "--" if l["passos"] == "0" else l["passos"], sci(l["tempo_s"], 2), sci(l["erro_rel_max"])]
+              for l in ler("parte8_denso")]
+    tabela("parte8_denso", "lrrrr", ["método", "autovalores", "passos", "tempo (s)", "maior erro rel."],
+           linhas, "Poisson $N=32$ ($m=1024$): espectro denso e Lanczos.")
+
+
+def parte8():
+    grupos = {}
+    for l in ler("parte8"):
+        grupos.setdefault((l["matriz"], l["extremo"]), []).append(l)
+    resumo, valores = [], []
+    for (matriz, extremo), g in grupos.items():
+        l = g[0]
+        rotulo = "menor (inversa)" if extremo == "menor_inversa" else extremo
+        resumo.append([matriz_nome(matriz), rotulo, inteiro(l["passos"]), inteiro(l["produtos"]),
+                       sci(l["tempo_s"], 2), l["repeticoes"],
+                       sci(max(float(x["residuo"]) for x in g)), "sim" if l["convergiu"] == "1" else "não"])
+        if extremo != "menor_inversa":
+            valores.append([matriz_nome(matriz), extremo] + [sci(x["valor"], 6) for x in g])
+    tabela("parte8", "llrrrrrc",
+           ["matriz", "extremo", "it.", "prod.", "tempo (s)", "execuções", "maior res.", "conv."], resumo,
+           "Problemas maiores. Na inversa, it. são as externas e prod. inclui o GC interno.")
+    tabela("parte8_valores", "llrrrrr", ["matriz", "extremo"] + [f"$\\theta_{i}$" for i in range(1, 6)],
+           valores, "Autovalores extremos achados pelo Lanczos.")
+
+
+def slepc():
+    nomes = {"ks_maiores": "Krylov--Schur, maiores", "ks_menores": "Krylov--Schur, menores",
+             "lanczos_maiores": "Lanczos, maiores", "lanczos_menores": "Lanczos, menores",
+             "sinvert_lu": "inversa desl., LU", "sinvert_gc": "inversa desl., GC",
+             "potencia": "potência (1 par)"}
+    linhas, anterior = [], None
+    for l in ler("parte8_slepc"):
+        if anterior and l["matriz"] != anterior:
+            linhas.append(None)
+        anterior = l["matriz"]
+        inicio = [matriz_nome(l["matriz"]), nomes[l["config"]]]
+        if l["situacao"] != "ok":
+            linhas.append(inicio + [r"\multicolumn{7}{c}{" + l["situacao"].replace("_", " ") + "}"])
+            continue
+        linhas.append(inicio + [inteiro(l["iteracoes"]), l["convergidos"], inteiro(l["produtos"]),
+                                sci(l["tempo_s"], 2), l["repeticoes"],
+                                sci(l["erro_max"]) if l["erro_max"] else "--",
+                                l["distintos"] if l["config"] != "potencia" and l["convergidos"] != "0" else "--"])
+    tabela("slepc", "llrrrrrrr",
+           ["matriz", "configuração", "it.", "conv.", "MatMult", "tempo (s)", "exec.", "maior erro", "dist."],
+           linhas, "SLEPc, nev=5 e tol $10^{-8}$. O erro é o relativo de \\texttt{EPSComputeError}; dist.: valores distintos entre os 5 primeiros.")
 
 
 SAIDA.mkdir(parents=True, exist_ok=True)
-for funcao in (parte1, partes3e4, taxas, reinicio, parte5, e1, e2, e3):
+for funcao in (parte1, partes3e4, taxas, reinicio, parte5, e1, e2, e3,
+               matmult, parte8_denso, parte8, slepc):
     funcao()
 print(f"tabelas gravadas em {SAIDA}/")
